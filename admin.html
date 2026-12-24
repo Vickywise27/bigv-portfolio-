@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | BigV Portfolio</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a0a0a'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-family='Arial,sans-serif' font-weight='700' font-size='28' fill='%23ffffff'%3EBV%3C/text%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#0a0a0a;--mut:#6a6a6a;--line:#e5e5e5;--card:#f5f5f5;--danger:#dc2626;--ok:#16a34a;--ease:cubic-bezier(.2,.7,.1,1)}
+[data-theme=dark]{--bg:#0a0a0a;--fg:#f5f5f5;--mut:#9b9b9b;--line:#242424;--card:#141414}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--fg);font:400 .98rem/1.55 "Inter Tight","Helvetica Neue",Arial,sans-serif;min-height:100svh;transition:background .3s,color .3s}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+/* top bar */
+.topbar{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 84%,transparent);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:1.05rem;letter-spacing:-.02em}
+.brand span{font-weight:500;color:var(--mut);font-size:.82rem;border:1px solid var(--line);border-radius:99px;padding:2px 9px}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 18px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--fg);font:600 .9rem/1.1 "Inter Tight",sans-serif;text-decoration:none;cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .2s var(--ease)}
+.btn:hover{border-color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.btn.primary:hover{background:transparent;color:var(--fg)}
+.btn.danger{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 35%,var(--line))}
+.btn.danger:hover{background:var(--danger);color:#fff;border-color:var(--danger)}
+.btn.sm{padding:7px 13px;font-size:.82rem}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer;display:grid;place-items:center;transition:background .2s}
+.icon-btn:hover{background:var(--card)}
+.icon-btn svg{width:17px;height:17px;grid-area:1/1;transition:opacity .25s,transform .4s var(--ease)}
+.sun{opacity:0;transform:rotate(-90deg) scale(.5)}
+[data-theme=dark] .sun{opacity:1;transform:none}[data-theme=dark] .moon{opacity:0;transform:rotate(90deg) scale(.5)}
+/* auth & setup views */
+.center-view{min-height:calc(100svh - 70px);display:grid;place-items:center;padding:32px 16px}
+.auth-card{width:min(100%,440px);border:1px solid var(--line);border-radius:20px;padding:30px;background:var(--card);display:grid;gap:16px}
+.auth-card h1{font-size:1.9rem;font-weight:600;letter-spacing:-.035em;line-height:1.1}
+.auth-card p.sub{color:var(--mut);font-size:.94rem}
+.auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.auth-tabs button{border:0;background:transparent;color:var(--mut);padding:8px;border-radius:9px;font:600 .88rem "Inter Tight",sans-serif;cursor:pointer}
+.auth-tabs button.active{background:var(--fg);color:var(--bg)}
+.sql-box{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;font:500 .8rem/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-x:auto;word-break:break-all;color:var(--fg)}
+.note{font-size:.86rem;color:var(--mut)}
+.msg{font-size:.88rem;min-height:1.2em}
+.msg.err{color:var(--danger)}
+.msg.ok{color:var(--ok)}
+/* fields */
+.field{display:grid;gap:6px}
+.field label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--mut)}
+.field input[type=text],.field input[type=email],.field input[type=password],.field input[type=url],.field input[type=number],.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--bg);color:var(--fg);font:400 .95rem/1.4 "Inter Tight",sans-serif}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--fg)}
+.check-row{display:flex;align-items:center;gap:10px;font-size:.94rem;font-weight:500;cursor:pointer}
+.check-row input{width:18px;height:18px;accent-color:var(--fg)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* dashboard */
+.dash{padding:28px 0 80px}
+.stats-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:var(--card)}
+.stat b{display:block;font-size:2rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+.stat span{color:var(--mut);font-size:.86rem}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:20px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+.tabs button{flex:none;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:99px;padding:9px 16px;font:600 .88rem/1 "Inter Tight",sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:all .2s}
+.tabs button:hover{color:var(--fg);border-color:var(--fg)}
+.tabs button.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.badge-dot{background:var(--danger);color:#fff;font-size:.72rem;font-weight:700;padding:2px 7px;border-radius:99px}
+.tabs button.active .badge-dot{background:var(--bg);color:var(--fg)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head h2{font-size:1.75rem;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.sec-head p{color:var(--mut);font-size:.94rem;margin-top:4px}
+/* item grid */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.item-card{border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden;display:flex;flex-direction:column}
+.item-card.is-hidden{opacity:.62;border-style:dashed}
+.thumb{aspect-ratio:16/10;background:var(--bg);border-bottom:1px solid var(--line);display:grid;place-items:center;overflow:hidden;position:relative;color:var(--mut);font-size:.82rem}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb .pill-top{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.pill{background:color-mix(in srgb,var(--fg) 88%,transparent);color:var(--bg);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:99px;letter-spacing:.02em}
+.pill.muted{background:color-mix(in srgb,var(--bg) 90%,transparent);color:var(--fg);border:1px solid var(--line)}
+.pill.status-new{background:#2563eb;color:#fff}
+.pill.status-read{background:var(--card);color:var(--fg);border:1px solid var(--line)}
+.pill.status-replied{background:var(--ok);color:#fff}
+.pill.status-archived{background:var(--mut);color:#fff}
+.item-body{padding:14px 16px;display:grid;gap:6px;flex:1}
+.item-body h3{font-size:1.02rem;font-weight:600;line-height:1.3}
+.item-body .meta{color:var(--mut);font-size:.84rem;display:grid;gap:2px}
+.item-body .meta a{text-decoration:underline;text-underline-offset:2px;word-break:break-all}
+.item-foot{padding:10px 14px 14px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line)}
+.order-tag{margin-left:auto;color:var(--mut);font-size:.78rem;font-weight:600}
+/* inbox */
+.inbox-filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.inbox-filters button{border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:99px;padding:6px 14px;font:500 .84rem "Inter Tight",sans-serif;cursor:pointer}
+.inbox-filters button.active{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.msg-list{display:grid;gap:12px}
+.msg-card{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:18px 20px;display:grid;gap:10px}
+.msg-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.msg-head h3{font-size:1.08rem;font-weight:600}
+.msg-head .sub{color:var(--mut);font-size:.86rem}
+.msg-text{white-space:pre-wrap;color:var(--fg);font-size:.96rem;line-height:1.55;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.msg-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* settings */
+.settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.panel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:22px;display:grid;gap:14px;align-content:start}
+.panel h3{font-size:1.2rem;font-weight:600;letter-spacing:-.02em}
+.panel p{color:var(--mut);font-size:.9rem}
+.cv-box{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;font-size:.9rem}
+/* dropzone */
+.dropzone{border:1.5px dashed var(--line);border-radius:14px;padding:16px;background:var(--bg);text-align:center;display:grid;gap:10px;justify-items:center;cursor:pointer;transition:border-color .2s,background .2s}
+.dropzone.drag{border-color:var(--fg);background:var(--card)}
+.dropzone img{max-height:180px;max-width:100%;border-radius:10px;object-fit:contain;display:block}
+.dropzone small{color:var(--mut);font-size:.82rem}
+.dropzone input[type=file]{display:none}
+/* empty */
+.empty{border:1px dashed var(--line);border-radius:18px;padding:42px 20px;text-align:center;color:var(--mut);display:grid;gap:10px;justify-items:center}
+/* dialog */
+dialog{margin:auto;width:min(94vw,560px);max-height:92dvh;overflow-y:auto;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--fg);padding:0}
+dialog::backdrop{background:rgba(0,0,0,.65);backdrop-filter:blur(4px)}
+.dlg-head{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--card);z-index:2}
+.dlg-head h3{font-size:1.25rem;font-weight:600;letter-spacing:-.02em}
+.dlg-body{padding:20px 22px;display:grid;gap:14px}
+.dlg-foot{padding:14px 22px 20px;display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line)}
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;z-index:90;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:var(--fg);color:var(--bg);padding:11px 20px;border-radius:99px;font-size:.9rem;font-weight:500;box-shadow:0 12px 32px rgba(0,0,0,.28);transition:opacity .25s,transform .25s var(--ease)}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+[hidden]{display:none!important}
+@media(max-width:680px){
+ .two-col{grid-template-columns:1fr}
+ .topbar .wrap{flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="index.html">BigV <span>Admin</span></a>
+    <div class="top-actions">
+      <a class="btn sm" href="index.html" target="_blank" rel="noopener">View site &nearr;</a>
+      <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle dark and light mode">
+        <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+      <button class="btn sm" id="signOutBtn" type="button" hidden>Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Loading -->
+  <section class="center-view" id="loadingView">
+    <p class="note">Checking session...</p>
+  </section>
+
+  <!-- Auth -->
+  <section class="center-view" id="authView" hidden>
+    <div class="auth-card">
+      <div>
+        <h1>Portfolio Admin</h1>
+        <p class="sub">Upload flyers, photos, livestreams, websites, CV, and manage contact inquiries.</p>
+      </div>
+      <div class="auth-tabs">
+        <button type="button" id="modeSignIn" class="active">Sign in</button>
+        <button type="button" id="modeSignUp">Create account</button>
+      </div>
+      <form id="authForm" style="display:grid;gap:12px">
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" value="vickywise27@gmail.com" required autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" required minlength="6" autocomplete="current-password">
+        </div>
+        <button class="btn primary" id="authSubmit" type="submit">Sign in</button>
+        <p class="msg" id="authMsg" role="status"></p>
+      </form>
+      <p class="note">Only users listed in Supabase <code>public.admin_users</code> can edit the portfolio or read messages.</p>
+    </div>
+  </section>
+
+  <!-- Not admin yet -->
+  <section class="center-view" id="setupView" hidden>
+    <div class="auth-card">
+      <h1>One-time admin approval</h1>
+      <p class="sub">You are signed in as <strong id="setupEmail"></strong>, but this account is not yet authorized in <code>public.admin_users</code>.</p>
+      <p class="note">Run this SQL once in your Supabase SQL Editor (or share your User ID with me to add it for you):</p>
+      <pre class="sql-box" id="setupSql"></pre>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn primary" id="copySqlBtn" type="button">Copy SQL</button>
+        <button class="btn" id="recheckBtn" type="button">I ran it — check again</button>
+      </div>
+      <p class="msg" id="setupMsg" role="status"></p>
+    </div>
+  </section>
+
+  <!-- Dashboard -->
+  <section class="dash wrap" id="dashView" hidden>
+    <div class="stats-bar">
+      <div class="stat"><b id="statVisible">0</b><span>Published items</span></div>
+      <div class="stat"><b id="statHidden">0</b><span>Hidden drafts</span></div>
+      <div class="stat"><b id="statUnread">0</b><span>New inquiries</span></div>
+      <div class="stat"><b id="statCv">—</b><span>CV status</span></div>
+    </div>
+
+    <div class="tabs" id="tabBar" role="tablist" aria-label="Admin sections">
+      <button type="button" data-tab="graphics" class="active">Graphics</button>
+      <button type="button" data-tab="photos">Photography</button>
+      <button type="button" data-tab="volunteer">Volunteer</button>
+      <button type="button" data-tab="streams">Livestreams</button>
+      <button type="button" data-tab="sites">Built Sites</button>
+      <button type="button" data-tab="badges">Credentials</button>
+      <button type="button" data-tab="inbox">Inbox <span class="badge-dot" id="inboxBadge" hidden>0</span></button>
+      <button type="button" data-tab="settings">Settings &amp; CV</button>
+    </div>
+
+    <!-- Dynamic items view -->
+    <div id="itemsPanel">
+      <div class="sec-head">
+        <div>
+          <h2 id="secTitle">Graphics</h2>
+          <p id="secDesc"></p>
+        </div>
+        <button class="btn primary" id="addItemBtn" type="button">+ Add item</button>
+      </div>
+      <div class="items-grid" id="itemsGrid"></div>
+    </div>
+
+    <!-- Inbox view -->
+    <div id="inboxPanel" hidden>
+      <div class="sec-head">
+        <div>
+          <h2>Contact inquiries</h2>
+          <p>Messages submitted directly from your portfolio contact form.</p>
+        </div>
+        <button class="btn" id="refreshInboxBtn" type="button">Refresh</button>
+      </div>
+      <div class="inbox-filters" id="inboxFilters">
+        <button type="button" data-status="all" class="active">All</button>
+        <button type="button" data-status="new">New</button>
+        <button type="button" data-status="read">Read</button>
+        <button type="button" data-status="replied">Replied</button>
+        <button type="button" data-status="archived">Archived</button>
+      </div>
+      <div class="msg-list" id="msgList"></div>
+    </div>
+
+    <!-- Settings & CV view -->
+    <div id="settingsPanel" hidden>
+      <div class="sec-head">
+        <div>
+          <h2>Settings &amp; CV</h2>
+          <p>Manage your downloadable resume PDF and hero availability badge.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="panel">
+          <h3>Downloadable CV / Resume</h3>
+          <p>Upload a PDF (up to 10 MB). A “Download CV” button automatically appears on your Hero and Contact sections.</p>
+          <div id="cvCurrent"></div>
+          <label class="dropzone" id="cvDrop">
+            <input type="file" id="cvFileInput" accept="application/pdf,.pdf">
+            <strong id="cvDropLabel">Click or drop a PDF resume here</strong>
+            <small>Replacing it automatically updates the live download button.</small>
+          </label>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn primary" id="uploadCvBtn" type="button" disabled>Upload CV PDF</button>
+            <button class="btn danger" id="removeCvBtn" type="button" hidden>Remove CV</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Availability status</h3>
+          <p>Shown as a subtle green status pill above your name on the landing page. Leave blank to hide it.</p>
+          <div class="field">
+            <label for="availInput">Status text</label>
+            <input id="availInput" type="text" maxlength="80" placeholder="e.g. Available for freelance projects">
+          </div>
+          <button class="btn primary" id="saveAvailBtn" type="button" style="justify-self:start">Save status</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Item create/edit modal -->
+<dialog id="itemDlg" aria-label="Edit portfolio item">
+  <div class="dlg-head">
+    <h3 id="dlgTitle">Add item</h3>
+    <button class="icon-btn" id="dlgClose" type="button" aria-label="Close">&times;</button>
+  </div>
+  <form id="itemForm">
+    <div class="dlg-body">
+      <div class="field" id="imageFieldWrap">
+        <label id="imageLabel">Image</label>
+        <label class="dropzone" id="imgDrop">
+          <input type="file" id="imgFileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/avif">
+          <img id="imgPreview" alt="" hidden>
+          <strong id="imgDropLabel">Click or drop an image here (max 10 MB)</strong>
+          <small>JPG, PNG, WebP, GIF, or AVIF</small>
+        </label>
+        <input id="fImageUrl" type="text" placeholder="Or paste an image URL / path (e.g. https://... or img/...)">
+      </div>
+
+      <div class="field">
+        <label for="fTitle" id="lblTitle">Title</label>
+        <input id="fTitle" type="text" required maxlength="180">
+      </div>
+
+      <div class="field" id="subtitleWrap">
+        <label for="fSubtitle" id="lblSubtitle">Subtitle / Note</label>
+        <input id="fSubtitle" type="text" maxlength="240">
+      </div>
+
+      <div class="field" id="categoryWrap">
+        <label for="fCategory">Category (filter pill)</label>
+        <input id="fCategory" type="text" maxlength="60" list="catSuggestions" placeholder="e.g. Church, Events, Branding">
+        <datalist id="catSuggestions"></datalist>
+      </div>
+
+      <div class="field" id="linkWrap">
+        <label for="fLinkUrl" id="lblLink">Link URL</label>
+        <input id="fLinkUrl" type="url" placeholder="https://...">
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="fSort">Sort order (lower shows first)</label>
+          <input id="fSort" type="number" step="1" value="0">
+        </div>
+        <div class="field" style="align-content:end">
+          <label class="check-row" style="padding:10px 0">
+            <input id="fVisible" type="checkbox" checked>
+            <span>Visible on live site</span>
+          </label>
+        </div>
+      </div>
+      <p class="msg" id="dlgMsg" role="status"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" id="dlgCancel" type="button">Cancel</button>
+      <button class="btn primary" id="dlgSave" type="submit">Save item</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="supabase-config.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>{if(!u)return"";const s=String(u).trim();if(/^(?:https?:|mailto:|img\/|\.\/|\/(?!\/))/i.test(s))return s;return""};
+const ytThumb=u=>{const m=u&&u.match(/(?:youtu\.be\/|v=|\/live\/|\/embed\/)([\w-]{11})/);return m?"https://img.youtube.com/vi/"+m[1]+"/hqdefault.jpg":""};
+
+const SECTIONS={
+  graphics:{
+    title:"Graphics & Flyers",
+    desc:"Appears in the horizontal Graphics gallery with automatic category filters.",
+    titleLabel:"Title / caption",
+    subtitle:false,
+    category:true,
+    cats:["Church","Events","Branding","Quotes","Social"],
+    imageLabel:"Flyer image",
+    link:false
+  },
+  photos:{
+    title:"Photography",
+    desc:"Appears in the Photography masonry grid. You can swap out existing photos anytime.",
+    titleLabel:"Caption",
+    subtitle:false,
+    category:true,
+    cats:["Portrait","Events","Camp","Street","Product"],
+    imageLabel:"Photograph",
+    link:false
+  },
+  volunteer:{
+    title:"Volunteer work",
+    desc:"Appears in the Volunteer photo grid beneath your volunteer roles.",
+    titleLabel:"Event name",
+    subtitle:true,
+    subtitleLabel:"Host / organisation",
+    category:false,
+    imageLabel:"Event photo",
+    link:false
+  },
+  streams:{
+    title:"Livestreams",
+    desc:"YouTube links grab their thumbnail automatically. Upload a thumbnail for Facebook streams.",
+    titleLabel:"Event title",
+    subtitle:true,
+    subtitleLabel:"Platform / date (e.g. YouTube Live, Dec 2026)",
+    category:false,
+    imageLabel:"Thumbnail (optional for YouTube)",
+    link:true,
+    linkLabel:"YouTube or Facebook URL"
+  },
+  sites:{
+    title:"Built websites",
+    desc:"Appears as live project cards right below GitHub & Vercel in the Built section.",
+    titleLabel:"Project name",
+    subtitle:true,
+    subtitleLabel:"Short one-line description",
+    category:false,
+    imageLabel:"Preview thumbnail (optional)",
+    link:true,
+    linkLabel:"Live website URL"
+  },
+  badges:{
+    title:"Credentials & badges",
+    desc:"Uploaded certificates appear as large clickable cards above your text-only badges.",
+    titleLabel:"Badge / certificate name",
+    subtitle:true,
+    subtitleLabel:"Issuer (e.g. Cisco, IBM SkillsBuild)",
+    category:false,
+    imageLabel:"Certificate image or badge logo (optional)",
+    link:true,
+    linkLabel:"Verification link (optional)"
+  }
+};
+
+let authMode="signin",currentTab="graphics",inboxFilter="all";
+let allItems=[],allMessages=[],settingsMap={},editingItem=null,pendingImgFile=null,pendingCvFile=null;
+let toastTimer=null;
+
+function toast(msg){
+  const el=$("toast");el.textContent=msg;el.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),2800);
+}
+
+function showView(id){
+  ["loadingView","authView","setupView","dashView"].forEach(v=>$(v).hidden=(v!==id));
+  $("signOutBtn").hidden=(id==="authView"||id==="loadingView");
+}
+
+/* theme */
+$("themeBtn").onclick=()=>{
+  const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=next;
+  try{localStorage.setItem("theme",next)}catch{}
+};
+
+/* auth UI */
+function setAuthMode(m){
+  authMode=m;
+  $("modeSignIn").classList.toggle("active",m==="signin");
+  $("modeSignUp").classList.toggle("active",m==="signup");
+  $("authSubmit").textContent=m==="signin"?"Sign in":"Create account";
+  $("authPassword").setAttribute("autocomplete",m==="signin"?"current-password":"new-password");
+  $("authMsg").textContent="";$("authMsg").className="msg";
+}
+$("modeSignIn").onclick=()=>setAuthMode("signin");
+$("modeSignUp").onclick=()=>setAuthMode("signup");
+
+$("authForm").onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$("authSubmit"),msg=$("authMsg");
+  msg.className="msg";msg.textContent="";
+  btn.disabled=true;btn.textContent=authMode==="signin"?"Signing in...":"Creating account...";
+  try{
+    const email=$("authEmail").value.trim(),password=$("authPassword").value;
+    if(authMode==="signin"){
+      await SB.auth.signIn(email,password);
+      await boot();
+    }else{
+      const {session}=await SB.auth.signUp(email,password);
+      if(session){
+        toast("Account created");
+        await boot();
+      }else{
+        msg.className="msg ok";
+        msg.textContent="Account created! Check your email to confirm, then sign in.";
+        setAuthMode("signin");
+      }
+    }
+  }catch(err){
+    msg.className="msg err";msg.textContent=err.message||"Authentication failed.";
+  }finally{
+    btn.disabled=false;btn.textContent=authMode==="signin"?"Sign in":"Create account";
+  }
+};
+
+$("signOutBtn").onclick=async()=>{
+  await SB.auth.signOut();
+  allItems=[];allMessages=[];settingsMap={};
+  showView("authView");
+  toast("Signed out");
+};
+
+function showSetup(user){
+  $("setupEmail").textContent=user.email||"";
+  const sql="insert into public.admin_users (user_id, email)\nvalues ('"+user.id+"', '"+(user.email||"vickywise27@gmail.com").replace(/'/g,"''")+"')\non conflict (user_id) do nothing;";
+  $("setupSql").textContent=sql;
+  $("setupMsg").textContent="";
+  showView("setupView");
+}
+$("copySqlBtn").onclick=async()=>{
+  try{await navigator.clipboard.writeText($("setupSql").textContent);toast("SQL copied")}catch{toast("Select and copy the SQL box")}
+};
+$("recheckBtn").onclick=async()=>{
+  $("setupMsg").textContent="Checking...";
+  await boot();
+};
+
+async function boot(){
+  showView("loadingView");
+  try{
+    const status=await SB.auth.isAdmin();
+    if(!status.user){showView("authView");return}
+    if(!status.ok){showSetup(status.user);return}
+    showView("dashView");
+    await loadAll();
+  }catch(err){
+    showView("authView");
+    $("authMsg").className="msg err";
+    $("authMsg").textContent=err.message||"Could not connect to Supabase.";
+  }
+}
+
+async function loadAll(){
+  const [items,msgs,settings]=await Promise.all([
+    SB.rest("portfolio_items?select=*&order=sort_order.asc,created_at.desc",{},true),
+    SB.rest("contact_messages?select=*&order=created_at.desc",{},true),
+    SB.rest("site_settings?select=*",{},true)
+  ]);
+  allItems=Array.isArray(items)?items:[];
+  allMessages=Array.isArray(msgs)?msgs:[];
+  settingsMap={};
+  (Array.isArray(settings)?settings:[]).forEach(r=>{settingsMap[r.key]=r.value});
+  updateStats();
+  renderCurrentTab();
+}
+
+function updateStats(){
+  const vis=allItems.filter(x=>x.is_visible).length;
+  const hid=allItems.length-vis;
+  const unread=allMessages.filter(m=>m.status==="new").length;
+  $("statVisible").textContent=String(vis);
+  $("statHidden").textContent=String(hid);
+  $("statUnread").textContent=String(unread);
+  $("statCv").textContent=settingsMap.cv_url?"Uploaded":"None";
+  const b=$("inboxBadge");
+  b.textContent=String(unread);b.hidden=unread===0;
+}
+
+/* tabs */
+$("tabBar").querySelectorAll("button").forEach(btn=>{
+  btn.onclick=()=>{
+    currentTab=btn.dataset.tab;
+    $("tabBar").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+    renderCurrentTab();
+  };
+});
+
+function renderCurrentTab(){
+  const isInbox=currentTab==="inbox",isSettings=currentTab==="settings";
+  $("itemsPanel").hidden=isInbox||isSettings;
+  $("inboxPanel").hidden=!isInbox;
+  $("settingsPanel").hidden=!isSettings;
+  if(isInbox)renderInbox();
+  else if(isSettings)renderSettings();
+  else renderItemsSection(currentTab);
+}
+
+/* items list */
+function renderItemsSection(section){
+  const cfg=SECTIONS[section];
+  $("secTitle").textContent=cfg.title;
+  $("secDesc").textContent=cfg.desc;
+  const items=allItems.filter(x=>x.section===section);
+  const grid=$("itemsGrid");
+  if(!items.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><strong>No items yet in '+esc(cfg.title)+'</strong><span>Click “+ Add item” to publish your first entry.</span></div>';
+    return;
+  }
+  grid.innerHTML=items.map(it=>{
+    const preview=safeUrl(it.image_url||(section==="streams"?ytThumb(it.link_url):""));
+    const pills=[
+      it.is_visible?"":'<span class="pill muted">Hidden</span>',
+      it.category?'<span class="pill">'+esc(it.category)+"</span>":""
+    ].filter(Boolean).join("");
+    return '<article class="item-card'+(it.is_visible?"":" is-hidden")+'" data-id="'+esc(it.id)+'">'+
+      '<div class="thumb">'+(preview?'<img src="'+esc(preview)+'" alt="'+esc(it.title)+'" loading="lazy">':"No preview image")+
+        (pills?'<div class="pill-top">'+pills+"</div>":"")+
+      "</div>"+
+      '<div class="item-body">'+
+        "<h3>"+esc(it.title)+"</h3>"+
+        '<div class="meta">'+
+          (it.subtitle?"<span>"+esc(it.subtitle)+"</span>":"")+
+          (it.link_url?'<a href="'+esc(safeUrl(it.link_url))+'" target="_blank" rel="noopener">'+esc(it.link_url)+"</a>":"")+
+        "</div>"+
+      "</div>"+
+      '<div class="item-foot">'+
+        '<button type="button" class="btn sm" data-act="edit">Edit</button>'+
+        '<button type="button" class="btn sm" data-act="toggle">'+(it.is_visible?"Hide":"Show")+"</button>"+
+        '<button type="button" class="btn sm danger" data-act="delete">Delete</button>'+
+        '<span class="order-tag">#'+esc(it.sort_order)+"</span>"+
+      "</div>"+
+    "</article>";
+  }).join("");
+
+  grid.querySelectorAll(".item-card").forEach(card=>{
+    const item=allItems.find(x=>x.id===card.dataset.id);
+    if(!item)return;
+    card.querySelector('[data-act="edit"]').onclick=()=>openItemModal(section,item);
+    card.querySelector('[data-act="toggle"]').onclick=()=>toggleItemVisibility(item);
+    card.querySelector('[data-act="delete"]').onclick=()=>deleteItem(item);
+  });
+}
+
+async function toggleItemVisibility(item){
+  try{
+    await SB.rest("portfolio_items?id=eq."+encodeURIComponent(item.id),{
+      method:"PATCH",
+      headers:{"Prefer":"return=minimal"},
+      body:JSON.stringify({is_visible:!item.is_visible})
+    },true);
+    item.is_visible=!item.is_visible;
+    updateStats();renderItemsSection(currentTab);
+    toast(item.is_visible?"Published on live site":"Hidden from live site");
+  }catch(err){toast("Error: "+err.message)}
+}
+
+async function deleteItem(item){
+  if(!confirm('Delete "'+item.title+'"? This cannot be undone.'))return;
+  try{
+    await SB.rest("portfolio_items?id=eq."+encodeURIComponent(item.id),{method:"DELETE"},true);
+    if(item.storage_path){
+      try{await SB.storage.remove(BIGV_CONFIG.mediaBucket,item.storage_path)}catch{}
+    }
+    allItems=allItems.filter(x=>x.id!==item.id);
+    updateStats();renderItemsSection(currentTab);
+    toast("Deleted");
+  }catch(err){toast("Error: "+err.message)}
+}
+
+/* add/edit modal */
+const dlg=$("itemDlg");
+$("addItemBtn").onclick=()=>openItemModal(currentTab,null);
+$("dlgClose").onclick=()=>dlg.close();
+$("dlgCancel").onclick=()=>dlg.close();
+
+function setImgPreview(src,label){
+  const img=$("imgPreview");
+  if(src){img.src=src;img.hidden=false}else{img.removeAttribute("src");img.hidden=true}
+  if(label)$("imgDropLabel").textContent=label;
+}
+
+function openItemModal(section,item){
+  const cfg=SECTIONS[section];
+  editingItem=item;pendingImgFile=null;
+  $("imgFileInput").value="";
+  $("dlgTitle").textContent=item?("Edit — "+cfg.title):("Add to "+cfg.title);
+  $("lblTitle").textContent=cfg.titleLabel;
+  $("imageLabel").textContent=cfg.imageLabel;
+  $("subtitleWrap").hidden=!cfg.subtitle;
+  if(cfg.subtitle)$("lblSubtitle").textContent=cfg.subtitleLabel;
+  $("categoryWrap").hidden=!cfg.category;
+  if(cfg.category){
+    const existingCats=[...new Set([...cfg.cats,...allItems.filter(x=>x.section===section).map(x=>x.category).filter(Boolean)])];
+    $("catSuggestions").innerHTML=existingCats.map(c=>'<option value="'+esc(c)+'">').join("");
+  }
+  $("linkWrap").hidden=!cfg.link;
+  if(cfg.link)$("lblLink").textContent=cfg.linkLabel;
+
+  const list=allItems.filter(x=>x.section===section);
+  const nextOrder=list.length?Math.max(...list.map(x=>Number(x.sort_order)||0))+1:1;
+
+  $("fTitle").value=item?item.title:"";
+  $("fSubtitle").value=item?(item.subtitle||""):"";
+  $("fCategory").value=item?(item.category||""):"";
+  $("fImageUrl").value=item?(item.image_url||""):"";
+  $("fLinkUrl").value=item?(item.link_url||""):"";
+  $("fSort").value=item?String(item.sort_order??0):String(nextOrder);
+  $("fVisible").checked=item?Boolean(item.is_visible):true;
+  $("dlgMsg").textContent="";$("dlgMsg").className="msg";
+
+  const curPreview=item?safeUrl(item.image_url||(section==="streams"?ytThumb(item.link_url):"")):"";
+  setImgPreview(curPreview,item?"Drop a new image to replace current":"Click or drop an image here (max 10 MB)");
+  dlg.showModal();
+}
+
+function handlePickedImage(file){
+  if(!file)return;
+  if(file.size>10*1024*1024){$("dlgMsg").className="msg err";$("dlgMsg").textContent="Image must be under 10 MB.";return}
+  if(!/^image\/(jpeg|png|webp|gif|avif)$/.test(file.type)){$("dlgMsg").className="msg err";$("dlgMsg").textContent="Unsupported image format.";return}
+  pendingImgFile=file;
+  const reader=new FileReader();
+  reader.onload=()=>setImgPreview(reader.result,"Ready to upload: "+file.name);
+  reader.readAsDataURL(file);
+  $("dlgMsg").textContent="";
+}
+$("imgFileInput").onchange=e=>handlePickedImage(e.target.files[0]);
+const imgDrop=$("imgDrop");
+imgDrop.ondragover=e=>{e.preventDefault();imgDrop.classList.add("drag")};
+imgDrop.ondragleave=()=>imgDrop.classList.remove("drag");
+imgDrop.ondrop=e=>{e.preventDefault();imgDrop.classList.remove("drag");handlePickedImage(e.dataTransfer.files[0])};
+$("fImageUrl").oninput=()=>{
+  if(pendingImgFile)return;
+  const u=safeUrl($("fImageUrl").value.trim()||(currentTab==="streams"?ytThumb($("fLinkUrl").value.trim()):""));
+  setImgPreview(u,u?"Preview from URL":"Click or drop an image here (max 10 MB)");
+};
+$("fLinkUrl").oninput=()=>{
+  if(pendingImgFile||$("fImageUrl").value.trim()||currentTab!=="streams")return;
+  const u=ytThumb($("fLinkUrl").value.trim());
+  setImgPreview(u,u?"Auto-detected YouTube thumbnail":"Click or drop an image here (max 10 MB)");
+};
+
+function makeStoragePath(section,file){
+  const ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"")||"jpg";
+  const base=file.name.replace(/\.[^.]+$/,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,36)||"upload";
+  return section+"/"+Date.now()+"-"+base+"."+ext;
+}
+
+$("itemForm").onsubmit=async e=>{
+  e.preventDefault();
+  const btn=$("dlgSave"),msg=$("dlgMsg");
+  msg.className="msg";msg.textContent="";
+  const section=editingItem?editingItem.section:currentTab;
+  const title=$("fTitle").value.trim();
+  if(!title){msg.className="msg err";msg.textContent="Title is required.";return}
+
+  btn.disabled=true;btn.textContent="Saving...";
+  try{
+    let image_url=$("fImageUrl").value.trim();
+    let storage_path=editingItem?(editingItem.storage_path||""):"";
+    const oldPath=editingItem?(editingItem.storage_path||""):"";
+
+    if(pendingImgFile){
+      btn.textContent="Uploading image...";
+      const path=makeStoragePath(section,pendingImgFile);
+      const uploaded=await SB.storage.upload(BIGV_CONFIG.mediaBucket,path,pendingImgFile,true);
+      image_url=uploaded.publicUrl;
+      storage_path=uploaded.path;
+      if(oldPath&&oldPath!==path){
+        try{await SB.storage.remove(BIGV_CONFIG.mediaBucket,oldPath)}catch{}
+      }
+    }
+
+    const payload={
+      section,
+      title,
+      subtitle:SECTIONS[section].subtitle?$("fSubtitle").value.trim():"",
+      category:SECTIONS[section].category?$("fCategory").value.trim():"",
+      image_url,
+      link_url:SECTIONS[section].link?$("fLinkUrl").value.trim():"",
+      storage_path,
+      sort_order:Number($("fSort").value)||0,
+      is_visible:$("fVisible").checked
+    };
+
+    if(editingItem){
+      await SB.rest("portfolio_items?id=eq."+encodeURIComponent(editingItem.id),{
+        method:"PATCH",
+        headers:{"Prefer":"return=representation"},
+        body:JSON.stringify(payload)
+      },true);
+      toast("Item updated");
+    }else{
+      await SB.rest("portfolio_items",{
+        method:"POST",
+        headers:{"Prefer":"return=representation"},
+        body:JSON.stringify(payload)
+      },true);
+      toast("Item published");
+    }
+    dlg.close();
+    await loadAll();
+  }catch(err){
+    msg.className="msg err";msg.textContent=err.message||"Could not save item.";
+  }finally{
+    btn.disabled=false;btn.textContent="Save item";
+  }
+};
+
+/* inbox */
+$("inboxFilters").querySelectorAll("button").forEach(btn=>{
+  btn.onclick=()=>{
+    inboxFilter=btn.dataset.status;
+    $("inboxFilters").querySelectorAll("button").forEach(b=>b.classList.toggle("active",b===btn));
+    renderInbox();
+  };
+});
+$("refreshInboxBtn").onclick=async()=>{await loadAll();toast("Inbox refreshed")};
+
+function renderInbox(){
+  const list=inboxFilter==="all"?allMessages:allMessages.filter(m=>m.status===inboxFilter);
+  const el=$("msgList");
+  if(!list.length){
+    el.innerHTML='<div class="empty"><strong>No messages here yet</strong><span>Inquiries submitted on your portfolio will appear right here.</span></div>';
+    return;
+  }
+  el.innerHTML=list.map(m=>{
+    const dt=new Date(m.created_at).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
+    const replyHref="mailto:"+encodeURIComponent(m.email)+"?subject="+encodeURIComponent("Re: "+m.service+" inquiry (BigV Portfolio)");
+    return '<article class="msg-card" data-id="'+esc(m.id)+'">'+
+      '<div class="msg-head">'+
+        "<div><h3>"+esc(m.name)+'</h3><div class="sub">'+esc(m.email)+" &middot; "+esc(dt)+"</div></div>"+
+        '<div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill">'+esc(m.service)+'</span><span class="pill status-'+esc(m.status)+'">'+esc(m.status)+"</span></div>"+
+      "</div>"+
+      '<div class="msg-text">'+esc(m.message)+"</div>"+
+      '<div class="msg-actions">'+
+        '<a class="btn sm primary" href="'+esc(replyHref)+'">Reply by email</a>'+
+        (m.status!=="read"?'<button type="button" class="btn sm" data-st="read">Mark read</button>':"")+
+        (m.status!=="replied"?'<button type="button" class="btn sm" data-st="replied">Mark replied</button>':"")+
+        (m.status!=="archived"?'<button type="button" class="btn sm" data-st="archived">Archive</button>':"")+
+        '<button type="button" class="btn sm danger" data-del="1">Delete</button>'+
+      "</div>"+
+    "</article>";
+  }).join("");
+
+  el.querySelectorAll(".msg-card").forEach(card=>{
+    const id=card.dataset.id;
+    card.querySelectorAll("[data-st]").forEach(btn=>{
+      btn.onclick=async()=>{
+        try{
+          await SB.rest("contact_messages?id=eq."+encodeURIComponent(id),{
+            method:"PATCH",
+            headers:{"Prefer":"return=minimal"},
+            body:JSON.stringify({status:btn.dataset.st})
+          },true);
+          const m=allMessages.find(x=>x.id===id);if(m)m.status=btn.dataset.st;
+          updateStats();renderInbox();toast("Marked "+btn.dataset.st);
+        }catch(err){toast("Error: "+err.message)}
+      };
+    });
+    card.querySelector("[data-del]").onclick=async()=>{
+      if(!confirm("Delete this message?"))return;
+      try{
+        await SB.rest("contact_messages?id=eq."+encodeURIComponent(id),{method:"DELETE"},true);
+        allMessages=allMessages.filter(x=>x.id!==id);
+        updateStats();renderInbox();toast("Message deleted");
+      }catch(err){toast("Error: "+err.message)}
+    };
+  });
+}
+
+/* settings & CV */
+function renderSettings(){
+  $("availInput").value=settingsMap.availability_text||"";
+  const cvUrl=safeUrl(settingsMap.cv_url);
+  if(cvUrl){
+    $("cvCurrent").innerHTML='<div class="cv-box"><span><strong>'+esc(settingsMap.cv_filename||"Resume.pdf")+'</strong></span><a class="btn sm" href="'+esc(cvUrl)+'" target="_blank" rel="noopener">Preview PDF &nearr;</a></div>';
+    $("removeCvBtn").hidden=false;
+  }else{
+    $("cvCurrent").innerHTML='<p class="note">No CV uploaded yet. The “Download CV” button stays hidden until you upload one.</p>';
+    $("removeCvBtn").hidden=true;
+  }
+}
+
+$("cvFileInput").onchange=e=>{
+  const f=e.target.files[0];
+  if(!f)return;
+  if(f.size>10*1024*1024){toast("PDF must be under 10 MB");return}
+  if(f.type!=="application/pdf"&&!f.name.toLowerCase().endsWith(".pdf")){toast("Please choose a PDF file");return}
+  pendingCvFile=f;
+  $("cvDropLabel").textContent="Ready to upload: "+f.name;
+  $("uploadCvBtn").disabled=false;
+};
+
+async function upsertSetting(key,value){
+  await SB.rest("site_settings?on_conflict=key",{
+    method:"POST",
+    headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify({key,value})
+  },true);
+  settingsMap[key]=value;
+}
+
+$("uploadCvBtn").onclick=async()=>{
+  if(!pendingCvFile)return;
+  const btn=$("uploadCvBtn");btn.disabled=true;btn.textContent="Uploading...";
+  try{
+    const path="cv/BigV-CV.pdf";
+    const uploaded=await SB.storage.upload(BIGV_CONFIG.docsBucket,path,pendingCvFile,true);
+    const cacheBusted=uploaded.publicUrl+"?v="+Date.now();
+    await Promise.all([
+      upsertSetting("cv_url",cacheBusted),
+      upsertSetting("cv_filename",pendingCvFile.name)
+    ]);
+    pendingCvFile=null;$("cvFileInput").value="";$("cvDropLabel").textContent="Click or drop a PDF resume here";
+    updateStats();renderSettings();
+    toast("CV uploaded and live!");
+  }catch(err){
+    toast("Upload failed: "+err.message);
+    btn.disabled=false;
+  }finally{
+    btn.textContent="Upload CV PDF";
+  }
+};
+
+$("removeCvBtn").onclick=async()=>{
+  if(!confirm("Remove the downloadable CV from your portfolio?"))return;
+  try{
+    try{await SB.storage.remove(BIGV_CONFIG.docsBucket,"cv/BigV-CV.pdf")}catch{}
+    await Promise.all([upsertSetting("cv_url",""),upsertSetting("cv_filename","")]);
+    updateStats();renderSettings();toast("CV removed");
+  }catch(err){toast("Error: "+err.message)}
+};
+
+$("saveAvailBtn").onclick=async()=>{
+  const btn=$("saveAvailBtn");btn.disabled=true;
+  try{
+    await upsertSetting("availability_text",$("availInput").value.trim());
+    toast("Availability updated");
+  }catch(err){toast("Error: "+err.message)}
+  finally{btn.disabled=false}
+};
+
+boot();
+</script>
+</body>
+</html>
